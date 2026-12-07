@@ -16,7 +16,7 @@ type Product struct {
 	LastImageTime                               EpochTime      `json:"last_image_t"`
 	LastModifiedTime                            EpochTime      `json:"last_modified_t"`
 	CompletedTime                               EpochTime      `json:"completed_t"`
-	ImageFrontSmallURL                          URL            `json:"image_front_smallURL"`
+	ImageFrontSmallURL                          URL            `json:"image_front_small_url"`
 	ImageFrontThumbURL                          URL            `json:"image_front_thumb_url"`
 	ImageFrontURL                               URL            `json:"image_front_url"`
 	ImageIngredientsSmallURL                    URL            `json:"image_ingredients_small_url"`
