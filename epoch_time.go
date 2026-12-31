@@ -4,13 +4,12 @@
 package openfoodfacts
 
 import (
-	"fmt"
 	"strconv"
 	"strings"
 	"time"
 )
 
-// EpochTime allows the proper un/marshaling of a seconds-since-epoch value from JSON.
+// EpochTime encodes and decodes Unix timestamps in seconds.
 type EpochTime struct {
 	time.Time
 }
@@ -32,16 +31,9 @@ func (t *EpochTime) UnmarshalJSON(b []byte) (err error) {
 	return nil
 }
 
-func (t *EpochTime) MarshalJSON() ([]byte, error) {
-	if !t.isSet() {
+func (t EpochTime) MarshalJSON() ([]byte, error) {
+	if t.Time.IsZero() {
 		return []byte("null"), nil
 	}
-	return []byte(fmt.Sprintf("%d", t.Time.UnixNano()/1000000)), nil
-}
-
-var nilTime = (time.Time{}).UnixNano()
-
-// isSet allows testing if the value was set. If it is empty, it will return false.
-func (t *EpochTime) isSet() bool {
-	return t.UnixNano() != nilTime
+	return strconv.AppendInt(nil, t.Unix(), 10), nil
 }
