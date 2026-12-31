@@ -35,7 +35,11 @@ func init() {
 }
 
 func main() {
-	api := openfoodfacts.NewClient("world", "", "")
+	api, err := openfoodfacts.NewClient("world", "", "", "simple-get-product")
+	if err != nil {
+		fmt.Println("Error:", err)
+		return
+	}
 	product, err := api.Product(code)
 	if err == nil {
 		fmt.Printf("%+v\n", product)

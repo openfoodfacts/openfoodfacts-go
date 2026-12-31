@@ -13,10 +13,9 @@ import (
 	"fmt"
 	"io/ioutil"
 	"net/http"
+	"strings"
 	"time"
 )
-
-const defaultUserAgent = "OpenFoodFacts - Go - v0.0 - https://github.com/openfoodfacts/openfoodfacts-go"
 
 var (
 	// ErrNoProduct is an error returned by Client.Product when the product could not be
@@ -59,18 +58,22 @@ type Client struct {
 //
 // # UserAgent
 //
-// Please set a UserAgent HTTP Header with the name of the app/service querying, the version, system and a URL if
-// you have one, so that you are not blocked by mistake
-// (e.g. CoolFoodApp - Go - Version 1.0 - https://coolfoodapp.com)
-func NewClient(locale, username, password string) Client {
+// appName is required and is sent with every request as its User-Agent. It may include additional identifying details
+// such as an app version or URL.
+func NewClient(locale, username, password, appName string) (Client, error) {
+	appName = strings.TrimSpace(appName)
+	if appName == "" {
+		return Client{}, errors.New("app name is required")
+	}
+
 	return Client{
 		locale:    locale,
 		username:  username,
 		password:  password,
 		live:      true,
 		client:    &http.Client{},
-		userAgent: defaultUserAgent,
-	}
+		userAgent: appName,
+	}, nil
 }
 
 // Product returns a new Product for the given code, retrieved from the server.
@@ -141,9 +144,15 @@ func (h *Client) Timeout(timeout time.Duration) {
 	h.client.Timeout = timeout
 }
 
-// UserAgent configures the HTTP User-Agent Header.
-func (h *Client) UserAgent(ua string) {
+// UserAgent configures the HTTP User-Agent Header. It returns an error if ua is empty.
+func (h *Client) UserAgent(ua string) error {
+	ua = strings.TrimSpace(ua)
+	if ua == "" {
+		return errors.New("user agent is required")
+	}
+
 	h.userAgent = ua
+	return nil
 }
 
 // newRequest is an internal function to setup the request based on the given

@@ -28,8 +28,11 @@ import (
 )
 
 func main() {
-	api := openfoodfacts.NewClient("world", "", "")
-	product, err := api.Product("0737628064502")
+	api, err := openfoodfacts.NewClient("world", "", "", "MyApp")
+	if err != nil {
+		return
+	}
+	_, err = api.Product("0737628064502")
 }
 
 ~~~
