@@ -80,3 +80,37 @@ func TestProduct_Unmarshalling(t *testing.T) {
 		})
 	}
 }
+
+func TestProductFrontSmallImageURLJSON(t *testing.T) {
+	const wantURL = "https://images.openfoodfacts.org/images/products/731/104/102/6670/front_en.4.200.jpg"
+
+	body, err := ioutil.ReadFile("testdata/product/7311041026670.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var result openfoodfacts.ProductResult
+	if err := json.Unmarshal(body, &result); err != nil {
+		t.Fatal(err)
+	}
+	if result.Product == nil {
+		t.Fatal("product fixture did not decode a product")
+	}
+	if got := result.Product.ImageFrontSmallURL.String(); got != wantURL {
+		t.Errorf("ImageFrontSmallURL = %q, want %q", got, wantURL)
+	}
+
+	encoded, err := json.Marshal(result.Product)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(encoded, &fields); err != nil {
+		t.Fatal(err)
+	}
+	if got := string(fields["image_front_small_url"]); got != "\""+wantURL+"\"" {
+		t.Errorf("encoded image_front_small_url = %q, want %q", got, wantURL)
+	}
+	if _, exists := fields["image_front_smallURL"]; exists {
+		t.Error("encoded product contains incorrect image_front_smallURL field")
+	}
+}
